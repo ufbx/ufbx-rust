@@ -620,6 +620,7 @@ pub struct Mesh {
     pub face_material: List<u32>,
     pub face_group: List<u32>,
     pub face_hole: List<bool>,
+    pub face_smoothing_mask: List<u32>,
     pub edges: List<Edge>,
     pub edge_smoothing: List<bool>,
     pub edge_crease: List<Real>,
