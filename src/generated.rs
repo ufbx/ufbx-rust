@@ -2614,6 +2614,19 @@ impl Default for UnicodeErrorHandling {
     fn default() -> Self { Self::ReplacementCharacter }
 }
 
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NormalWeighting {
+    Area = 0,
+    Angle = 1,
+    AngleAndArea = 2,
+    Uniform = 3,
+}
+
+impl Default for NormalWeighting {
+    fn default() -> Self { Self::Area }
+}
+
 #[repr(transparent)]
 #[derive(Clone, Copy)]
 pub struct BakedKeyFlags(u32);
@@ -2838,6 +2851,7 @@ pub struct RawLoadOpts {
     pub allow_missing_vertex_position: bool,
     pub allow_empty_faces: bool,
     pub generate_missing_normals: bool,
+    pub normal_weighting: NormalWeighting,
     pub open_main_file_with_default: bool,
     pub path_separator: u8,
     pub node_depth_limit: u32,
@@ -2896,6 +2910,7 @@ pub struct RawEvaluateOpts {
     pub evaluate_flags: u32,
     pub load_external_files: bool,
     pub open_file_cb: RawOpenFileCb,
+    pub normal_weighting: NormalWeighting,
     pub _end_zero: u32,
 }
 
@@ -2981,6 +2996,7 @@ pub struct RawTessellateSurfaceOpts {
     pub span_subdivision_u: usize,
     pub span_subdivision_v: usize,
     pub skip_mesh_parts: bool,
+    pub normal_weighting: NormalWeighting,
     pub _end_zero: u32,
 }
 
@@ -2993,6 +3009,7 @@ pub struct RawSubdivideOpts {
     pub boundary: SubdivisionBoundary,
     pub uv_boundary: SubdivisionBoundary,
     pub ignore_normals: bool,
+    pub normal_weighting: NormalWeighting,
     pub interpolate_normals: bool,
     pub interpolate_tangents: bool,
     pub evaluate_source_vertices: bool,
@@ -3368,6 +3385,7 @@ pub struct LoadOpts<'a> {
     pub allow_missing_vertex_position: bool,
     pub allow_empty_faces: bool,
     pub generate_missing_normals: bool,
+    pub normal_weighting: NormalWeighting,
     pub open_main_file_with_default: bool,
     pub path_separator: u8,
     pub node_depth_limit: u32,
@@ -3445,6 +3463,7 @@ impl<'a> FromRust for LoadOpts<'a> {
             allow_missing_vertex_position: self.allow_missing_vertex_position,
             allow_empty_faces: self.allow_empty_faces,
             generate_missing_normals: self.generate_missing_normals,
+            normal_weighting: self.normal_weighting,
             open_main_file_with_default: self.open_main_file_with_default,
             path_separator: self.path_separator,
             node_depth_limit: self.node_depth_limit,
@@ -3521,6 +3540,7 @@ impl<'a> FromRust for LoadOpts<'a> {
             allow_missing_vertex_position: self.allow_missing_vertex_position,
             allow_empty_faces: self.allow_empty_faces,
             generate_missing_normals: self.generate_missing_normals,
+            normal_weighting: self.normal_weighting,
             open_main_file_with_default: self.open_main_file_with_default,
             path_separator: self.path_separator,
             node_depth_limit: self.node_depth_limit,
@@ -3579,6 +3599,7 @@ pub struct EvaluateOpts<'a> {
     pub evaluate_flags: u32,
     pub load_external_files: bool,
     pub open_file_cb: OpenFileCb<'a>,
+    pub normal_weighting: NormalWeighting,
 }
 
 impl<'a> FromRust for EvaluateOpts<'a> {
@@ -3594,6 +3615,7 @@ impl<'a> FromRust for EvaluateOpts<'a> {
             evaluate_flags: self.evaluate_flags,
             load_external_files: self.load_external_files,
             open_file_cb: self.open_file_cb.from_rust(),
+            normal_weighting: self.normal_weighting,
             _end_zero: 0,
         }
     }
@@ -3608,6 +3630,7 @@ impl<'a> FromRust for EvaluateOpts<'a> {
             evaluate_flags: self.evaluate_flags,
             load_external_files: self.load_external_files,
             open_file_cb: self.open_file_cb.from_rust_mut(),
+            normal_weighting: self.normal_weighting,
             _end_zero: 0,
         }
     }
@@ -3803,6 +3826,7 @@ pub struct TessellateSurfaceOpts {
     pub span_subdivision_u: usize,
     pub span_subdivision_v: usize,
     pub skip_mesh_parts: bool,
+    pub normal_weighting: NormalWeighting,
 }
 
 impl FromRust for TessellateSurfaceOpts {
@@ -3816,6 +3840,7 @@ impl FromRust for TessellateSurfaceOpts {
             span_subdivision_u: self.span_subdivision_u,
             span_subdivision_v: self.span_subdivision_v,
             skip_mesh_parts: self.skip_mesh_parts,
+            normal_weighting: self.normal_weighting,
             _end_zero: 0,
         }
     }
@@ -3828,6 +3853,7 @@ impl FromRust for TessellateSurfaceOpts {
             span_subdivision_u: self.span_subdivision_u,
             span_subdivision_v: self.span_subdivision_v,
             skip_mesh_parts: self.skip_mesh_parts,
+            normal_weighting: self.normal_weighting,
             _end_zero: 0,
         }
     }
@@ -3840,6 +3866,7 @@ pub struct SubdivideOpts {
     pub boundary: SubdivisionBoundary,
     pub uv_boundary: SubdivisionBoundary,
     pub ignore_normals: bool,
+    pub normal_weighting: NormalWeighting,
     pub interpolate_normals: bool,
     pub interpolate_tangents: bool,
     pub evaluate_source_vertices: bool,
@@ -3860,6 +3887,7 @@ impl FromRust for SubdivideOpts {
             boundary: self.boundary,
             uv_boundary: self.uv_boundary,
             ignore_normals: self.ignore_normals,
+            normal_weighting: self.normal_weighting,
             interpolate_normals: self.interpolate_normals,
             interpolate_tangents: self.interpolate_tangents,
             evaluate_source_vertices: self.evaluate_source_vertices,
@@ -3879,6 +3907,7 @@ impl FromRust for SubdivideOpts {
             boundary: self.boundary,
             uv_boundary: self.uv_boundary,
             ignore_normals: self.ignore_normals,
+            normal_weighting: self.normal_weighting,
             interpolate_normals: self.interpolate_normals,
             interpolate_tangents: self.interpolate_tangents,
             evaluate_source_vertices: self.evaluate_source_vertices,
@@ -4117,8 +4146,8 @@ extern "C" {
     pub fn ufbx_get_weighted_face_normal(positions: *const VertexVec3, face: Face) -> Vec3;
     pub fn ufbx_catch_generate_normal_mapping(panic: *mut Panic, mesh: *const Mesh, topo: *const TopoEdge, num_topo: usize, normal_indices: *mut u32, num_normal_indices: usize, assume_smooth: bool) -> usize;
     pub fn ufbx_generate_normal_mapping(mesh: *const Mesh, topo: *const TopoEdge, num_topo: usize, normal_indices: *mut u32, num_normal_indices: usize, assume_smooth: bool) -> usize;
-    pub fn ufbx_catch_compute_normals(panic: *mut Panic, mesh: *const Mesh, positions: *const VertexVec3, normal_indices: *const u32, num_normal_indices: usize, normals: *mut Vec3, num_normals: usize);
-    pub fn ufbx_compute_normals(mesh: *const Mesh, positions: *const VertexVec3, normal_indices: *const u32, num_normal_indices: usize, normals: *mut Vec3, num_normals: usize);
+    pub fn ufbx_catch_compute_normals(panic: *mut Panic, mesh: *const Mesh, positions: *const VertexVec3, normal_indices: *const u32, num_normal_indices: usize, normals: *mut Vec3, num_normals: usize, weighting: NormalWeighting);
+    pub fn ufbx_compute_normals(mesh: *const Mesh, positions: *const VertexVec3, normal_indices: *const u32, num_normal_indices: usize, normals: *mut Vec3, num_normals: usize, weighting: NormalWeighting);
     pub fn ufbx_subdivide_mesh(mesh: *const Mesh, level: usize, opts: *const RawSubdivideOpts, error: *mut Error) -> *mut Mesh;
     pub fn ufbx_free_mesh(mesh: *mut Mesh);
     pub fn ufbx_retain_mesh(mesh: *mut Mesh);
@@ -5042,9 +5071,9 @@ pub fn generate_normal_mapping(mesh: &Mesh, topo: &[TopoEdge], normal_indices: &
     result
 }
 
-pub fn compute_normals(mesh: &Mesh, positions: &VertexVec3, normal_indices: &[u32], normals: &mut [Vec3]) {
+pub fn compute_normals(mesh: &Mesh, positions: &VertexVec3, normal_indices: &[u32], normals: &mut [Vec3], weighting: NormalWeighting) {
     let mut panic: Panic = Default::default();
-    unsafe { ufbx_catch_compute_normals(&mut panic, mesh as *const Mesh, positions as *const VertexVec3, normal_indices.as_ptr(), normal_indices.len(), normals.as_mut_ptr(), normals.len()) };
+    unsafe { ufbx_catch_compute_normals(&mut panic, mesh as *const Mesh, positions as *const VertexVec3, normal_indices.as_ptr(), normal_indices.len(), normals.as_mut_ptr(), normals.len(), weighting) };
     if panic.did_panic {
         panic!("ufbx::compute_normals() {}", panic.message());
     }
